@@ -1,0 +1,53 @@
+name: Verify architecture
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check out the API from KT4
+        uses: actions/checkout@v4
+        with:
+          repository: magulya077/devops-kt4
+          ref: 7dd42884ada7f2550f135cbad7aa0c7fad7da8b
+          path: .kt4
+      - name: Build API and run architecture checks
+        run: |
+          {
+            printf 'DOCKERHUB_USER=local\n'
+            printf 'DB_PASSWORD=%s\n' "$(openssl rand -hex 24)"
+          } > .env
+          chmod 600 .env
+          docker build --tag docker.io/local/devops-kt4-api:1.0 .kt4
+          cat > docker-compose.override.yml <<'EOF'
+          services:
+            api:
+              pull_policy: never
+          EOF
+          docker compose config --quiet
+          docker compose up -d --wait --scale api=2
+          curl --retry 20 --retry-all-errors --retry-delay 2 -fsS http://localhost:8080/health
+          bash check-arch.sh | tee check-arch-result.txt
+          grep -q '^\[OK\]' check-arch-result.txt
+          if grep -q '^\[FAIL\]' check-arch-result.txt; then exit 1; fi
+      - name: Upload check results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: check-arch-result
+          path: check-arch-result.txt
+          if-no-files-found: ignore
+      - name: Capture service logs
+        if: failure()
+        run: docker compose logs --no-color
+      - name: Stop Compose
+        if: always()
+        run: docker compose down
