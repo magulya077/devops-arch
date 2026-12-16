@@ -57,3 +57,11 @@ docker push "$DOCKERHUB_USER/devops-kt4-api:1.0"
 - [Контейнеры](diagrams/c4-container.png)
 - [Компоненты API](diagrams/c4-component.png)
 - [Путь запроса](diagrams/request-flow.png)
+
+## Проверенный образ и отчёт
+
+Для воспроизведения укажите в .env значение DOCKERHUB_USER=magulya77 и собственный пароль базы.
+[Публичный образ API с тегом 1.0](https://hub.docker.com/r/magulya77/devops-kt4-api) собран из КТ 4.
+
+[Проверка из Docker Hub](https://github.com/magulya077/devops-arch/actions/runs/49907955010) прошла 44 из 44 тестов.
+[Отчёт PDF](report.pdf) · [Полный вывод check-arch.sh](check-arch-result.txt)

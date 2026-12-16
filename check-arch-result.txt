@@ -1,0 +1,53 @@
+=== КТ Архитектура |  | 2026-12-16 21:22:30 | отпечаток 3294765042 ===
+--- 1. Файлы проекта
+[OK]   есть architecture.md
+[OK]   есть docker-compose.yml
+[OK]   есть gateway/nginx.conf
+[OK]   есть .env.example
+[OK]   есть .gitignore
+[OK]   есть README.md
+[OK]   картинок схем в diagrams/: 4
+--- 2. Схемы C4 в architecture.md
+[OK]   блоков mermaid: 4
+[OK]   есть уровень C4Context
+[OK]   есть уровень C4Container
+[OK]   есть уровень C4Component
+[OK]   на схемах есть PostgreSQL
+[OK]   на схемах есть Redis
+[OK]   на схемах есть Gateway
+[OK]   показаны связи Rel(...)
+--- 3. Gateway (nginx.conf)
+[OK]   лимит запросов настроен
+[OK]   есть upstream для реплик API
+[OK]   маршрут /api/ ведёт в API
+[OK]   заголовок X-Upstream для проверки
+--- 4. docker-compose.yml
+[OK]   сервис gateway описан
+[OK]   сервис api описан
+[OK]   сервис db описан
+[OK]   сервис redis описан
+[OK]   у gateway опубликован порт
+[OK]   api без ports (скрыт за gateway)
+[OK]   db без ports
+[OK]   redis без ports
+[OK]   api без build
+[OK]   api берётся из реестра: image: docker.io/${DOCKERHUB_USER:?Set DOCKERHUB_USER in .env}/devops-kt4-api:1.0
+[OK]   сеть backend внутренняя
+[OK]   у redis есть healthcheck
+[OK]   .env в .gitignore
+[OK]   .env не в git
+[OK]   пароль не в docker-compose.yml
+--- 5. Работающая система
+       запущены: api db gateway redis 
+[OK]   gateway работает
+[OK]   api работает
+[OK]   db работает
+[OK]   redis работает
+[OK]   реплик api: 2
+[OK]   GET /health через gateway → 200
+       ответили экземпляры:172.18.0.4:8080 172.18.0.5:8080 
+[OK]   балансировка: ответили 2 разных экземпляра
+[OK]   неизвестный маршрут /admin → 404
+[OK]   лимит запросов срабатывает (есть 429)
+[OK]   redis отвечает PONG
+=== Итого: 44 из 44 ===
